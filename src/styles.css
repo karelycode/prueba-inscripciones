@@ -1,11 +1,12 @@
 /* Estilos globales: Tailwind CSS v4 */
 @import 'tailwindcss';
 
+@theme {
+  --color-brand: #0b5a73; /* azul petróleo de títulos */
+  --color-brand-green: #9bc72d; /* verde de avatar y pestaña activa */
+}
+
 body {
-  font-family:
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    sans-serif;
+  font-family: 'Roboto', system-ui, sans-serif;
+  background-color: #f7fafb;
 }

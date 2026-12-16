@@ -13,7 +13,7 @@ export interface Sector {
 
 export interface Course {
   name: string;
-  imageUrl: string;
+  imageUrl?: string;
   sector: Sector;
 }
 

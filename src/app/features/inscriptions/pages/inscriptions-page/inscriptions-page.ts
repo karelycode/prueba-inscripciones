@@ -12,13 +12,15 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { InscriptionsReport } from '../../../../core/models/inscription.model';
 import { LoadStatus } from '../../../../core/models/load-state.model';
 import { InscriptionsService } from '../../../../core/services/inscriptions.service';
-import { uniqueSectors } from '../../../../core/utils/inscription-guards';
+
 import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
 import { ErrorState } from '../../../../shared/components/error-state/error-state';
 import { LoadingState } from '../../../../shared/components/loading-state/loading-state';
 import { InscriptionCard } from '../../components/inscription-card/inscription-card';
 import { InscriptionsFilters } from '../../components/inscriptions-filters/inscriptions-filters';
-import { InscriptionsSummary } from '../../components/inscriptions-summary/inscriptions-summary';
+import { ProfileHeader } from '../../components/profile-header/profile-header';
+
+type Tab = 'all' | 'inProgress' | 'completed';
 
 @Component({
   selector: 'app-inscriptions-page',
@@ -28,7 +30,7 @@ import { InscriptionsSummary } from '../../components/inscriptions-summary/inscr
     LoadingState,
     InscriptionCard,
     InscriptionsFilters,
-    InscriptionsSummary,
+    ProfileHeader,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inscriptions-page.html',
@@ -42,19 +44,26 @@ export class InscriptionsPage implements OnInit {
   protected readonly errorMessage = signal('');
   protected readonly report = signal<InscriptionsReport | null>(null);
 
+  // Pestañas
+  protected readonly tabs: { id: Tab; label: string }[] = [{ id: 'all', label: 'Tus cursos' }];
+  protected readonly tab = signal<Tab>('all');
+
   // Filtros
   protected readonly search = signal('');
-  protected readonly sectorId = signal<number | null>(null);
+
+  protected readonly onlyStarted = signal(false);
 
   // Derivados
-  protected readonly sectors = computed(() => uniqueSectors(this.report()?.inscriptions ?? []));
 
   protected readonly filtered = computed(() => {
     const term = this.normalize(this.search());
-    const sectorId = this.sectorId();
+
+    const onlyStarted = this.onlyStarted();
+    const tab = this.tab();
     return (this.report()?.inscriptions ?? []).filter(
       (i) =>
-        (sectorId === null || i.course.sector.id === sectorId) &&
+        (tab === 'all' || (tab === 'completed' ? i.advance >= 100 : i.advance < 100)) &&
+        (!onlyStarted || i.advance > 0) &&
         (!term || this.normalize(i.course.name).includes(term)),
     );
   });
@@ -84,7 +93,8 @@ export class InscriptionsPage implements OnInit {
 
   protected clearFilters(): void {
     this.search.set('');
-    this.sectorId.set(null);
+
+    this.onlyStarted.set(false);
   }
 
   /** Minúsculas y sin acentos, para que "tecnico" encuentre "Técnico". */

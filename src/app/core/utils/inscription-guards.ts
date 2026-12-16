@@ -28,12 +28,3 @@ export function isCompleteInscription(item: unknown): item is Inscription {
     isValidSector(i.course.sector)
   );
 }
-
-/** Lista de sectores únicos, ordenados alfabéticamente. */
-export function uniqueSectors(inscriptions: Inscription[]): Sector[] {
-  const byId = new Map<number, Sector>();
-  for (const { course } of inscriptions) {
-    byId.set(course.sector.id, course.sector);
-  }
-  return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name, 'es'));
-}
