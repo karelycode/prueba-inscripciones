@@ -1,11 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TimeoutError } from 'rxjs';
 
-/**
- * Convierte cualquier error de la petición en un mensaje legible para el usuario.
- * @param error Error recibido: `TimeoutError`, `HttpErrorResponse`, `Error` u otro valor.
- * @returns Mensaje en español que se puede mostrar en pantalla.
- */
 export function toFriendlyErrorMessage(error: unknown): string {
   if (error instanceof TimeoutError) {
     return 'El servidor tardó demasiado en responder. Intenta de nuevo.';

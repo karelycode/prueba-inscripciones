@@ -7,7 +7,6 @@ import { InscriptionsReport, InscriptionsReportResponse } from '../models/inscri
 import { toFriendlyErrorMessage } from '../utils/http-error';
 import { isCompleteInscription } from '../utils/inscription-guards';
 
-/** Tiempo máximo de espera de la petición, en milisegundos. */
 const REQUEST_TIMEOUT_MS = 15_000;
 
 /**
@@ -19,10 +18,9 @@ const REQUEST_TIMEOUT_MS = 15_000;
 @Injectable({ providedIn: 'root' })
 export class InscriptionsService {
   private readonly http = inject(HttpClient);
-  /** URL completa del endpoint, según el entorno. */
   private readonly reportUrl = `${environment.apiBaseUrl}/inscriptions/TestReport`;
 
-  /** Caché de la petición para no repetirla al volver a la pantalla. */
+  /** Respuesta en caché. Se vacía si la petición falla, para poder reintentar. */
   private report$?: Observable<InscriptionsReport>;
 
   /**
@@ -38,7 +36,7 @@ export class InscriptionsService {
         retry(1),
         map((response) => this.toReport(response)),
         catchError((error: unknown) => {
-          this.report$ = undefined; // permite reintentar en la siguiente llamada
+          this.report$ = undefined;
           return throwError(() => new Error(toFriendlyErrorMessage(error)));
         }),
         shareReplay({ bufferSize: 1, refCount: false }),
@@ -49,8 +47,6 @@ export class InscriptionsService {
 
   /**
    * Convierte la respuesta cruda en el modelo de la UI y descarta los registros inválidos.
-   * @param response Respuesta del endpoint.
-   * @returns Reporte con el nombre del usuario, sus inscripciones válidas y cuántas se descartaron.
    * @throws Error si la respuesta no incluye la lista de inscripciones.
    */
   private toReport(response: InscriptionsReportResponse): InscriptionsReport {

@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 
-/** Aviso de error con un botón para reintentar la operación. */
 @Component({
   selector: 'app-error-state',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -22,10 +21,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
   `,
 })
 export class ErrorState {
-  /** Título del aviso. */
   readonly title = input('No se pudo cargar la información');
-  /** Detalle del error, listo para mostrar al usuario. */
   readonly message = input.required<string>();
-  /** Se emite cuando el usuario pulsa "Reintentar". */
   readonly retry = output<void>();
 }

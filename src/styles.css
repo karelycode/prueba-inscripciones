@@ -1,9 +1,8 @@
-/* Estilos globales: Tailwind CSS v4 */
 @import 'tailwindcss';
 
 @theme {
-  --color-brand: #0b5a73; /* azul petróleo de títulos */
-  --color-brand-green: #9bc72d; /* verde de avatar y pestaña activa */
+  --color-brand: #0b5a73;
+  --color-brand-green: #9bc72d;
 }
 
 body {

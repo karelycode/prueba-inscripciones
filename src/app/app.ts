@@ -7,5 +7,4 @@ import { RouterLink, RouterOutlet } from '@angular/router';
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './app.html',
 })
-/** Componente raíz: cabecera de la plataforma y contenedor de rutas. */
 export class App {}

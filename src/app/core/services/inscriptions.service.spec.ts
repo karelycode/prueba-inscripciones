@@ -33,7 +33,6 @@ const mockResponse: InscriptionsReportResponse = {
       scoreCourse: 0,
       folioCertificate: 'def',
       anyTest: false,
-      // Registro incompleto: sin nombre de curso
       course: { name: '', imageUrl: '', sector: { id: 7, name: 'Tecnología', colorTheme: '#000' } },
     },
   ],
@@ -86,8 +85,8 @@ describe('InscriptionsService', () => {
       http
         .expectOne((req) => req.url.endsWith(URL_SUFFIX))
         .flush('error', { status: 500, statusText: 'Server Error' });
-    fail(); // intento original
-    fail(); // reintento
+    fail();
+    fail();
 
     expect(message).toContain('500');
   });

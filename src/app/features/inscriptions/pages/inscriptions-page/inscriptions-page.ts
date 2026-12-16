@@ -20,11 +20,6 @@ import { InscriptionCard } from '../../components/inscription-card/inscription-c
 import { InscriptionsFilters } from '../../components/inscriptions-filters/inscriptions-filters';
 import { ProfileHeader } from '../../components/profile-header/profile-header';
 
-/**
- * Página "Mis cursos": carga el reporte del usuario y muestra su perfil y sus cursos.
- *
- * Maneja los estados de carga, error y lista vacía, y filtra los cursos por nombre.
- */
 @Component({
   selector: 'app-inscriptions-page',
   imports: [
@@ -42,20 +37,12 @@ export class InscriptionsPage implements OnInit {
   private readonly inscriptionsService = inject(InscriptionsService);
   private readonly destroyRef = inject(DestroyRef);
 
-  // Estado de la carga
-  /** Estado actual de la carga. */
   protected readonly status = signal<LoadStatus>('loading');
-  /** Mensaje que se muestra cuando la carga falla. */
   protected readonly errorMessage = signal('');
-  /** Reporte recibido, o `null` mientras no hay datos. */
   protected readonly report = signal<InscriptionsReport | null>(null);
 
-  // Filtros
-  /** Texto de búsqueda que escribe el usuario. */
   protected readonly search = signal('');
 
-  // Derivados
-  /** Cursos cuyo nombre coincide con la búsqueda (sin distinguir acentos ni mayúsculas). */
   protected readonly filtered = computed(() => {
     const term = this.normalize(this.search());
     return (this.report()?.inscriptions ?? []).filter(
@@ -63,15 +50,10 @@ export class InscriptionsPage implements OnInit {
     );
   });
 
-  /** Carga el reporte al abrir la página. */
   ngOnInit(): void {
     this.load();
   }
 
-  /**
-   * Solicita el reporte y actualiza el estado de la página.
-   * @param forceRefresh Si es `true`, vuelve a consultar el endpoint sin usar la caché.
-   */
   protected load(forceRefresh = false): void {
     this.status.set('loading');
     this.errorMessage.set('');
@@ -91,16 +73,11 @@ export class InscriptionsPage implements OnInit {
       });
   }
 
-  /** Borra la búsqueda para volver a mostrar todos los cursos. */
   protected clearFilters(): void {
     this.search.set('');
   }
 
-  /**
-   * Pasa el texto a minúsculas y le quita los acentos, para que "tecnico" encuentre "Técnico".
-   * @param text Texto original.
-   * @returns Texto normalizado para comparar.
-   */
+  /** Quita acentos y mayúsculas para que "tecnico" encuentre "Técnico". */
   private normalize(text: string): string {
     return text
       .normalize('NFD')

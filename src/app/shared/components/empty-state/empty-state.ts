@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
-/** Mensaje que se muestra cuando no hay elementos para listar. */
 @Component({
   selector: 'app-empty-state',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -11,6 +10,5 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
   `,
 })
 export class EmptyState {
-  /** Texto del mensaje. */
   readonly message = input('No hay información para mostrar.');
 }
