@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, model } from '@angular/core';
 
+/** Campo para buscar cursos por nombre. */
 @Component({
   selector: 'app-inscriptions-filters',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -17,5 +18,6 @@ import { ChangeDetectionStrategy, Component, model } from '@angular/core';
   `,
 })
 export class InscriptionsFilters {
+  /** Texto de búsqueda. Se enlaza en ambos sentidos con `[(search)]`. */
   readonly search = model('');
 }

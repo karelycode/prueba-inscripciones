@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 
+/** Rutas de la aplicación. Cualquier ruta desconocida redirige a "Mis cursos". */
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'mis-cursos' },
   {

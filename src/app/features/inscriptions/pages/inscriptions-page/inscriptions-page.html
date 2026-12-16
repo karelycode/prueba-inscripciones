@@ -23,24 +23,13 @@
         </p>
       }
 
-      <div class="mt-6 overflow-hidden rounded-xl bg-white shadow-sm">
-        <!-- Pestañas -->
-        <nav class="flex border-b border-slate-200" role="tablist">
-          @for (t of tabs; track t.id) {
-            <button
-              type="button"
-              role="tab"
-              class="flex-1 border-b-4 py-4 text-sm font-medium text-brand transition"
-              [class]="
-                tab() === t.id ? 'border-brand-green' : 'border-transparent hover:bg-slate-50'
-              "
-              [attr.aria-selected]="tab() === t.id"
-              (click)="tab.set(t.id)"
-            >
-              {{ t.label }}
-            </button>
-          }
-        </nav>
+      <section
+        class="mt-6 overflow-hidden rounded-xl bg-white shadow-sm"
+        aria-labelledby="courses-title"
+      >
+        <header class="border-b border-slate-200 px-6 py-4 sm:px-8">
+          <h2 id="courses-title" class="text-lg font-medium text-brand">Tus cursos</h2>
+        </header>
 
         <div class="space-y-8 p-6 sm:p-8">
           <app-inscriptions-filters [(search)]="search" />
@@ -68,7 +57,7 @@
             </div>
           }
         </div>
-      </div>
+      </section>
     }
   }
 }

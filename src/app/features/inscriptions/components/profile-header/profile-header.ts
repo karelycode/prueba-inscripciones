@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
+/** Cabecera del perfil: avatar con la inicial, saludo, nombre y correo del usuario. */
 @Component({
   selector: 'app-profile-header',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -8,7 +9,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
       <!-- Avatar con mancha de color detrás -->
       <div class="relative size-36 shrink-0">
         <div
-          class="absolute inset-0 -translate-x-1 rotate-12 scale-105 rounded-full bg-gradient-to-br from-orange-400 via-amber-300 to-teal-400"
+          class="absolute inset-0 -translate-x-1 rotate-12 scale-105 rounded-full bg-linear-to-br from-orange-400 via-amber-300 to-teal-400"
           aria-hidden="true"
         ></div>
         <div
@@ -27,7 +28,10 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
   `,
 })
 export class ProfileHeader {
+  /** Nombre completo del usuario. */
   readonly name = input.required<string>();
+  /** Correo del usuario. */
   readonly email = input('');
+  /** Inicial del nombre, que se muestra en el avatar. */
   protected readonly initial = computed(() => this.name().trim().charAt(0).toUpperCase());
 }

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
+/** Indicador de carga con un mensaje, anunciado a lectores de pantalla. */
 @Component({
   selector: 'app-loading-state',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -17,5 +18,6 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
   `,
 })
 export class LoadingState {
+  /** Texto que acompaña al indicador. */
   readonly message = input('Cargando…');
 }
