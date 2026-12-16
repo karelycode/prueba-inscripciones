@@ -33,7 +33,7 @@ Abre <http://localhost:4200>. La app redirige a `/mis-cursos`.
 El endpoint **no envía cabeceras CORS**, por lo que el navegador bloquea las peticiones directas desde `localhost`. Para resolverlo:
 
 - **Desarrollo:** `ng serve` usa [proxy.conf.json](proxy.conf.json), que redirige `/old/api/*` hacia `https://besvc.capacitateparaelempleo.org`. La app llama a la ruta relativa definida en [environment.development.ts](src/environments/environment.development.ts).
-- **Producción:** [environment.ts](src/environments/environment.ts) apunta a la URL completa. Para que funcione en el navegador hay que servir la app detrás de un proxy inverso (o que el backend habilite CORS).
+- **Producción (Vercel):** [environment.ts](src/environments/environment.ts) también usa la ruta relativa `/old/api`. [vercel.json](vercel.json) la reenvía al backend con un *rewrite*, así que el navegador nunca hace una petición a otro dominio. El mismo archivo redirige cualquier otra ruta a `index.html` para que funcione recargar `/mis-cursos`.
 
 ## Funcionalidad
 
