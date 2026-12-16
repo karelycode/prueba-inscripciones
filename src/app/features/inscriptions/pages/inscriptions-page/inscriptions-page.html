@@ -1,0 +1,67 @@
+<section class="space-y-6">
+  <header class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-800">Mis cursos</h1>
+      @if (report(); as r) {
+        <p class="text-sm text-slate-500">{{ r.ownerName }} · {{ r.email }}</p>
+      }
+    </div>
+    <button
+      type="button"
+      class="w-fit rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+      [disabled]="status() === 'loading'"
+      (click)="load(true)"
+    >
+      Actualizar
+    </button>
+  </header>
+
+  @switch (status()) {
+    @case ('loading') {
+      <app-loading-state message="Cargando inscripciones…" />
+    }
+    @case ('error') {
+      <app-error-state [message]="errorMessage()" (retry)="load(true)" />
+    }
+    @case ('success') {
+      @if (report(); as r) {
+        <app-inscriptions-summary [inscriptions]="r.inscriptions" />
+
+        @if (r.discardedCount > 0) {
+          <p class="rounded-lg bg-amber-50 px-4 py-2 text-sm text-amber-800">
+            Se omitieron {{ r.discardedCount }} registro(s) por tener datos incompletos.
+          </p>
+        }
+
+        <app-inscriptions-filters
+          [sectors]="sectors()"
+          [(search)]="search"
+          [(sectorId)]="sectorId"
+        />
+
+        <p class="text-sm text-slate-500">
+          Mostrando {{ filtered().length }} de {{ r.inscriptions.length }} cursos
+        </p>
+
+        @if (filtered().length) {
+          <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            @for (item of filtered(); track item.courseId) {
+              <li><app-inscription-card [inscription]="item" /></li>
+            }
+          </ul>
+        } @else {
+          <app-empty-state message="No hay cursos que coincidan con los filtros." />
+          <div class="text-center">
+            <button
+              type="button"
+              class="text-sm font-medium text-indigo-600 hover:underline"
+              (click)="clearFilters()"
+            >
+              Limpiar filtros
+            </button>
+          </div>
+        }
+      }
+    }
+  }
+</section>

@@ -1,0 +1,66 @@
+<article
+  class="flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md"
+>
+  <div
+    class="flex h-36 items-center justify-center p-4"
+    [style.background-color]="sector().colorTheme + '1A'"
+  >
+    <img
+      class="h-full w-auto object-contain"
+      [src]="inscription().course.imageUrl"
+      [alt]="inscription().course.name"
+      loading="lazy"
+    />
+  </div>
+
+  <div class="flex flex-1 flex-col gap-3 p-4">
+    <span
+      class="w-fit rounded-full px-2.5 py-0.5 text-xs font-medium text-white"
+      [style.background-color]="sector().colorTheme"
+    >
+      {{ sector().name }}
+    </span>
+
+    <h3 class="font-semibold leading-snug text-slate-800">{{ inscription().course.name }}</h3>
+
+    <div>
+      <div class="mb-1 flex justify-between text-xs text-slate-500">
+        <span>Avance</span>
+        <span>{{ progress() }}%</span>
+      </div>
+      <div
+        class="h-2 overflow-hidden rounded-full bg-slate-100"
+        role="progressbar"
+        [attr.aria-valuenow]="progress()"
+        aria-valuemin="0"
+        aria-valuemax="100"
+      >
+        <div
+          class="h-full rounded-full"
+          [class]="isCompleted() ? 'bg-emerald-500' : 'bg-indigo-500'"
+          [style.width.%]="progress()"
+        ></div>
+      </div>
+    </div>
+
+    <dl class="mt-auto grid grid-cols-2 gap-x-2 gap-y-1 text-xs text-slate-500">
+      <dt>Calificación</dt>
+      <dd class="text-right font-medium text-slate-700">
+        {{ inscription().scoreCourse | number: '1.1-2' }} / 10
+      </dd>
+      <dt>Inscripción</dt>
+      <dd class="text-right">{{ inscription().inscripcionDate | date: 'mediumDate' }}</dd>
+      @if (inscription().certificationDate; as certDate) {
+        <dt>Certificación</dt>
+        <dd class="text-right">{{ certDate | date: 'mediumDate' }}</dd>
+      }
+    </dl>
+
+    <span
+      class="w-fit rounded-md px-2 py-0.5 text-xs font-medium"
+      [class]="isCompleted() ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'"
+    >
+      {{ isCompleted() ? 'Completado' : 'En curso' }}
+    </span>
+  </div>
+</article>

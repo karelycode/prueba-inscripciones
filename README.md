@@ -1,59 +1,98 @@
-# PruebaInscripciones
+# Plataforma de cursos: Mis cursos
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.33.
+Aplicación en **Angular 21** que consume el endpoint de prueba
 
-## Development server
-
-To start a local development server, run:
-
-```bash
-ng serve
+```
+GET https://besvc.capacitateparaelempleo.org/old/api/inscriptions/TestReport
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+y muestra, desde la perspectiva del usuario de una plataforma de cursos, los cursos en los que está inscrito: avance, calificación, sector y fechas.
 
-## Code scaffolding
+## Requisitos
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+- Node.js 20.19+ / 22.12+ / 24+ (probado con Node 24.12)
+- npm 10+
 
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Instalación y ejecución
 
 ```bash
-ng generate --help
+npm install
+npm start          # equivale a: ng serve
 ```
 
-## Building
+Abre <http://localhost:4200>. La app redirige a `/mis-cursos`.
 
-To build the project run:
+| Comando                     | Descripción                                    |
+| --------------------------- | ---------------------------------------------- |
+| `npm start`                 | Servidor de desarrollo con proxy al API        |
+| `npm test -- --watch=false` | Ejecuta las pruebas unitarias (Vitest) una vez |
+| `npm run build`             | Compilación de producción en `dist/`           |
+
+## Sobre CORS y el proxy
+
+El endpoint **no envía cabeceras CORS**, por lo que el navegador bloquea las peticiones directas desde `localhost`. Para resolverlo:
+
+- **Desarrollo:** `ng serve` usa [proxy.conf.json](proxy.conf.json), que redirige `/old/api/*` hacia `https://besvc.capacitateparaelempleo.org`. La app llama a la ruta relativa definida en [environment.development.ts](src/environments/environment.development.ts).
+- **Producción:** [environment.ts](src/environments/environment.ts) apunta a la URL completa. Para que funcione en el navegador hay que servir la app detrás de un proxy inverso (o que el backend habilite CORS).
+
+## Funcionalidad
+
+### Mis cursos (`/mis-cursos`)
+
+- Consumo del endpoint mediante `HttpClient` en `InscriptionsService`.
+- **Estados de carga, error y vacío:** spinner mientras carga, mensaje de error amigable con botón "Reintentar" y estado vacío cuando los filtros no tienen resultados.
+- Manejo de errores: timeout de 15 s, un reintento automático y traducción de errores HTTP (sin conexión, 404, 5xx) a mensajes en español.
+- Resumen (total, completados, avance promedio, calificación promedio), búsqueda por nombre (ignora acentos) y filtro por sector.
+- Botón **Actualizar** para volver a consultar sin usar la caché.
+
+### Reglas de validación
+
+Las reglas del enunciado se aplican a los datos que devuelve el endpoint, en [inscription-guards.ts](src/app/core/utils/inscription-guards.ts). Un registro que no las cumple se descarta y la pantalla indica cuántos se omitieron.
+
+| Regla del enunciado           | Cómo se aplica a los cursos                                                                     |
+| ----------------------------- | ----------------------------------------------------------------------------------------------- |
+| Nombre obligatorio            | El curso debe tener nombre y no puede estar en blanco                                           |
+| Categoría existente           | El curso debe tener un sector válido (con `id` y nombre)                                        |
+| Validación de datos completos | Deben venir el curso, la fecha de inscripción y los campos numéricos (`advance`, `scoreCourse`) |
+| Precio mayor a 0              | No aplica: el endpoint no incluye precios                                                       |
+
+## Estructura del proyecto
+
+```
+src/
+├── environments/                  # URL del API por entorno
+└── app/
+    ├── app.ts / app.html          # Shell: cabecera y <router-outlet>
+    ├── app.config.ts              # HttpClient, router y locale es-MX
+    ├── app.routes.ts              # Rutas con carga diferida (lazy loading)
+    ├── core/                      # Lógica de negocio, sin UI
+    │   ├── models/                # Interfaces tipadas (respuesta del API, estado de carga)
+    │   ├── services/              # InscriptionsService (consumo del endpoint)
+    │   └── utils/                 # Validación de registros del API y mapeo de errores HTTP
+    ├── shared/                    # Piezas reutilizables
+    │   └── components/            # loading-state, error-state, empty-state
+    └── features/
+        └── inscriptions/
+            ├── pages/             # inscriptions-page (contenedor: carga y estado)
+            └── components/        # inscription-card, inscriptions-filters, inscriptions-summary
+```
+
+### Decisiones técnicas
+
+- **Componentes standalone** con `ChangeDetectionStrategy.OnPush` y **signals** (`signal`, `computed`, `input`, `output`, `model`). La app funciona sin zone.js, que es el modo por defecto en Angular 21.
+- **Páginas contenedoras y componentes de presentación:** las páginas consultan los servicios y manejan el estado. Los componentes solo reciben `input`s y emiten `output`s.
+- **Caché con `shareReplay`:** al volver a la pantalla se reutiliza la respuesta. El botón **Actualizar** fuerza una nueva consulta.
+- **Tipado estricto:** `strict` y `strictTemplates` activos, interfaces para toda la respuesta del endpoint.
+- **Estilos:** Tailwind CSS v4.
+
+## Pruebas
 
 ```bash
-ng build
+npm test -- --watch=false
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Incluye pruebas de:
 
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- `InscriptionsService`: mapeo de la respuesta, descarte de registros incompletos, caché, reintento y mensaje de error.
+- Reglas de validación de los cursos: nombre obligatorio, sector existente y datos completos.
+- `App`: creación y cabecera.
