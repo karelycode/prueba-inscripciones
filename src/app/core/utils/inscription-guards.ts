@@ -1,30 +1,52 @@
 import { Inscription, Sector } from '../models/inscription.model';
 
+/** Límites de los campos numéricos que devuelve el API. */
+const ADVANCE_RANGE = { min: 0, max: 100 } as const; // porcentaje de avance
+const SCORE_RANGE = { min: 0, max: 10 } as const; // calificación del curso
+
+const HEX_COLOR = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
+
 const hasText = (value: unknown): value is string =>
   typeof value === 'string' && value.trim().length > 0;
 
 const isFiniteNumber = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value);
 
+const isInRange = (value: unknown, range: { min: number; max: number }): value is number =>
+  isFiniteNumber(value) && value >= range.min && value <= range.max;
+
+const isValidDate = (value: unknown): value is string =>
+  hasText(value) && !Number.isNaN(Date.parse(value));
+
+const isHexColor = (value: unknown): value is string =>
+  typeof value === 'string' && HEX_COLOR.test(value.trim());
+
+/** Regla "categoría existente": el sector debe venir con id numérico y nombre. */
 export function isValidSector(sector: unknown): sector is Sector {
   const s = sector as Partial<Sector> | null | undefined;
   return !!s && isFiniteNumber(s.id) && hasText(s.name);
 }
 
 /**
- * Validación de "datos completos" para un registro del API:
- * nombre de curso obligatorio, sector (categoría) existente y campos numéricos válidos.
+ * Reglas de validación para cada registro del API:
+ * - Nombre obligatorio: el curso tiene nombre y no está en blanco.
+ * - Categoría existente: el curso tiene un sector válido.
+ * - Datos completos: id del curso, fecha de inscripción válida, avance entre 0 y 100,
+ *   calificación entre 0 y 10 y color del sector en formato hexadecimal.
+ *
+ * La imagen no se exige: si falta, la tarjeta muestra la inicial del curso.
  */
 export function isCompleteInscription(item: unknown): item is Inscription {
   const i = item as Partial<Inscription> | null | undefined;
   return (
     !!i &&
     isFiniteNumber(i.courseId) &&
-    hasText(i.inscripcionDate) &&
-    isFiniteNumber(i.advance) &&
-    isFiniteNumber(i.scoreCourse) &&
+    isValidDate(i.inscripcionDate) &&
+    isInRange(i.advance, ADVANCE_RANGE) &&
+    isInRange(i.scoreCourse, SCORE_RANGE) &&
     !!i.course &&
     hasText(i.course.name) &&
-    isValidSector(i.course.sector)
+    isValidSector(i.course.sector) &&
+    isHexColor(i.course.sector.colorTheme)
   );
 }

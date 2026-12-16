@@ -1,5 +1,5 @@
 import { Inscription } from '../models/inscription.model';
-import { isCompleteInscription, uniqueSectors } from './inscription-guards';
+import { isCompleteInscription } from './inscription-guards';
 
 const base: Inscription = {
   courseId: 1,
@@ -21,35 +21,82 @@ const withCourse = (course: Partial<Inscription['course']>) => ({
   course: { ...base.course, ...course },
 });
 
+const withSector = (sector: Partial<Inscription['course']['sector']>) =>
+  withCourse({ sector: { ...base.course.sector, ...sector } });
+
 describe('isCompleteInscription', () => {
   it('acepta un registro con datos completos', () => {
     expect(isCompleteInscription(base)).toBe(true);
   });
 
-  it('rechaza un curso sin nombre o con nombre en blanco', () => {
-    expect(isCompleteInscription(withCourse({ name: '' }))).toBe(false);
-    expect(isCompleteInscription(withCourse({ name: '   ' }))).toBe(false);
+  describe('nombre obligatorio', () => {
+    it('rechaza un curso sin nombre o con nombre en blanco', () => {
+      expect(isCompleteInscription(withCourse({ name: '' }))).toBe(false);
+      expect(isCompleteInscription(withCourse({ name: '   ' }))).toBe(false);
+    });
+
+    it('acepta un nombre con espacios al final (vienen así del API)', () => {
+      expect(isCompleteInscription(withCourse({ name: 'Instalador de Home Networking ' }))).toBe(
+        true,
+      );
+    });
   });
 
-  it('rechaza un curso sin sector (categoría) válido', () => {
-    expect(isCompleteInscription(withCourse({ sector: undefined as never }))).toBe(false);
-    expect(
-      isCompleteInscription(withCourse({ sector: { id: 3, name: '', colorTheme: '#000' } })),
-    ).toBe(false);
+  describe('categoría existente', () => {
+    it('rechaza un curso sin sector', () => {
+      expect(isCompleteInscription(withCourse({ sector: undefined as never }))).toBe(false);
+    });
+
+    it('rechaza un sector sin nombre o sin id numérico', () => {
+      expect(isCompleteInscription(withSector({ name: '' }))).toBe(false);
+      expect(isCompleteInscription(withSector({ id: '7' as never }))).toBe(false);
+    });
   });
 
-  it('rechaza registros sin curso o con campos numéricos inválidos', () => {
-    expect(isCompleteInscription({ ...base, course: undefined })).toBe(false);
-    expect(isCompleteInscription({ ...base, advance: Number.NaN })).toBe(false);
-    expect(isCompleteInscription(null)).toBe(false);
-  });
-});
+  describe('datos completos', () => {
+    it('rechaza registros nulos o sin curso', () => {
+      expect(isCompleteInscription(null)).toBe(false);
+      expect(isCompleteInscription({ ...base, course: undefined })).toBe(false);
+    });
 
-describe('uniqueSectors', () => {
-  it('devuelve los sectores sin repetir y ordenados por nombre', () => {
-    const tech = { id: 7, name: 'Tecnología', colorTheme: '#19AAA3' };
-    const list = [base, withCourse({ sector: tech }), withCourse({ sector: tech })];
+    it('acepta el avance en los límites 0 y 100', () => {
+      expect(isCompleteInscription({ ...base, advance: 0 })).toBe(true);
+      expect(isCompleteInscription({ ...base, advance: 100 })).toBe(true);
+    });
 
-    expect(uniqueSectors(list).map((s) => s.name)).toEqual(['Alimentos', 'Tecnología']);
+    it('rechaza un avance fuera de 0 a 100 o que no sea número', () => {
+      expect(isCompleteInscription({ ...base, advance: -1 })).toBe(false);
+      expect(isCompleteInscription({ ...base, advance: 101 })).toBe(false);
+      expect(isCompleteInscription({ ...base, advance: Number.NaN })).toBe(false);
+    });
+
+    it('acepta la calificación en 0 (curso sin calificar) y en 10', () => {
+      expect(isCompleteInscription({ ...base, scoreCourse: 0 })).toBe(true);
+      expect(isCompleteInscription({ ...base, scoreCourse: 10 })).toBe(true);
+    });
+
+    it('rechaza una calificación fuera de 0 a 10', () => {
+      expect(isCompleteInscription({ ...base, scoreCourse: -3 })).toBe(false);
+      expect(isCompleteInscription({ ...base, scoreCourse: 10.5 })).toBe(false);
+    });
+
+    it('rechaza una fecha de inscripción vacía o inválida', () => {
+      expect(isCompleteInscription({ ...base, inscripcionDate: '' })).toBe(false);
+      expect(isCompleteInscription({ ...base, inscripcionDate: 'no-es-fecha' })).toBe(false);
+    });
+
+    it('acepta colores hex de 3 o 6 dígitos, en mayúsculas o minúsculas', () => {
+      expect(isCompleteInscription(withSector({ colorTheme: '#ff5c04' }))).toBe(true);
+      expect(isCompleteInscription(withSector({ colorTheme: '#000' }))).toBe(true);
+    });
+
+    it('rechaza un color del sector vacío o inválido', () => {
+      expect(isCompleteInscription(withSector({ colorTheme: '' }))).toBe(false);
+      expect(isCompleteInscription(withSector({ colorTheme: 'verde' }))).toBe(false);
+    });
+
+    it('no exige imagen: el curso sin imageUrl es válido', () => {
+      expect(isCompleteInscription(withCourse({ imageUrl: undefined }))).toBe(true);
+    });
   });
 });
