@@ -42,7 +42,7 @@ El endpoint **no envía cabeceras CORS**, por lo que el navegador bloquea las pe
 - Consumo del endpoint mediante `HttpClient` en `InscriptionsService`.
 - **Estados de carga, error y vacío:** spinner mientras carga, mensaje de error amigable con botón "Reintentar" y estado vacío cuando los filtros no tienen resultados.
 - Manejo de errores: timeout de 15 s, un reintento automático y traducción de errores HTTP (sin conexión, 404, 5xx) a mensajes en español.
-- Resumen (total, completados, avance promedio, calificación promedio), búsqueda por nombre (ignora acentos) y filtro por sector.
+- Resumen (total, completados, avance promedio, calificación promedio), búsqueda por nombre (ignora acentos).
 - Botón **Actualizar** para volver a consultar sin usar la caché.
 
 ### Reglas de validación
@@ -53,8 +53,8 @@ Las reglas del enunciado se aplican a los datos que devuelve el endpoint, en [in
 | ----------------------------- | ----------------------------------------------------------------------------------------------- |
 | Nombre obligatorio            | El curso debe tener nombre y no puede estar en blanco                                           |
 | Categoría existente           | El curso debe tener un sector válido (con `id` y nombre)                                        |
-| Validación de datos completos | Deben venir el curso, la fecha de inscripción y los campos numéricos (`advance`, `scoreCourse`) |
-| Precio mayor a 0              | No aplica: el endpoint no incluye precios                                                       |
+| Validación de datos completos | Deben venir el curso y una fecha de inscripción válida; avance entre 0 y 100; color del sector en formato hex |
+| Precio mayor a 0              | El endpoint no incluye precios. Con el visto bueno de Talento TI ("aplica el criterio que consideres adecuado"), la regla se aplica a la calificación (`scoreCourse`): se descartan los cursos con calificación 0 (máximo 10) |
 
 ## Estructura del proyecto
 
@@ -94,5 +94,5 @@ npm test -- --watch=false
 Incluye pruebas de:
 
 - `InscriptionsService`: mapeo de la respuesta, descarte de registros incompletos, caché, reintento y mensaje de error.
-- Reglas de validación de los cursos: nombre obligatorio, sector existente y datos completos.
+- Reglas de validación de los cursos: nombre obligatorio, sector existente, calificación mayor a 0 y datos completos (rangos, fecha y color).
 - `App`: creación y cabecera.

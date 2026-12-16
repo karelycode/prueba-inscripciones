@@ -18,7 +18,8 @@
 
       @if (r.discardedCount > 0) {
         <p class="mt-4 rounded-lg bg-amber-50 px-4 py-2 text-sm text-amber-800">
-          Se omitieron {{ r.discardedCount }} registro(s) por tener datos incompletos.
+          Se omitieron {{ r.discardedCount }} curso(s) que no cumplen las reglas de validación (por
+          ejemplo, calificación del curso mayor a 0).
         </p>
       }
 
@@ -42,16 +43,14 @@
         </nav>
 
         <div class="space-y-8 p-6 sm:p-8">
-          <app-inscriptions-filters [(search)]="search" [(onlyStarted)]="onlyStarted" />
+          <app-inscriptions-filters [(search)]="search" />
 
           <p class="text-sm text-slate-500">
             Mostrando {{ filtered().length }} de {{ r.inscriptions.length }} cursos
           </p>
 
           @if (filtered().length) {
-            <ul
-              class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3"
-            >
+            <ul class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
               @for (item of filtered(); track item.courseId) {
                 <li><app-inscription-card [inscription]="item" /></li>
               }

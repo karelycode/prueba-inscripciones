@@ -53,6 +53,23 @@ describe('isCompleteInscription', () => {
     });
   });
 
+  describe('mayor a 0 (calificación)', () => {
+    it('rechaza un curso con calificación 0 o negativa', () => {
+      expect(isCompleteInscription({ ...base, scoreCourse: 0 })).toBe(false);
+      expect(isCompleteInscription({ ...base, scoreCourse: -3 })).toBe(false);
+    });
+
+    it('acepta cualquier calificación mayor a 0, hasta 10', () => {
+      expect(isCompleteInscription({ ...base, scoreCourse: 0.5 })).toBe(true);
+      expect(isCompleteInscription({ ...base, scoreCourse: 1 })).toBe(true);
+      expect(isCompleteInscription({ ...base, scoreCourse: 10 })).toBe(true);
+    });
+
+    it('rechaza una calificación mayor a 10', () => {
+      expect(isCompleteInscription({ ...base, scoreCourse: 10.5 })).toBe(false);
+    });
+  });
+
   describe('datos completos', () => {
     it('rechaza registros nulos o sin curso', () => {
       expect(isCompleteInscription(null)).toBe(false);
@@ -70,15 +87,6 @@ describe('isCompleteInscription', () => {
       expect(isCompleteInscription({ ...base, advance: Number.NaN })).toBe(false);
     });
 
-    it('acepta la calificación en 0 (curso sin calificar) y en 10', () => {
-      expect(isCompleteInscription({ ...base, scoreCourse: 0 })).toBe(true);
-      expect(isCompleteInscription({ ...base, scoreCourse: 10 })).toBe(true);
-    });
-
-    it('rechaza una calificación fuera de 0 a 10', () => {
-      expect(isCompleteInscription({ ...base, scoreCourse: -3 })).toBe(false);
-      expect(isCompleteInscription({ ...base, scoreCourse: 10.5 })).toBe(false);
-    });
 
     it('rechaza una fecha de inscripción vacía o inválida', () => {
       expect(isCompleteInscription({ ...base, inscripcionDate: '' })).toBe(false);

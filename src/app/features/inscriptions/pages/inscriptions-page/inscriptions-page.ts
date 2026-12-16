@@ -51,19 +51,15 @@ export class InscriptionsPage implements OnInit {
   // Filtros
   protected readonly search = signal('');
 
-  protected readonly onlyStarted = signal(false);
-
   // Derivados
 
   protected readonly filtered = computed(() => {
     const term = this.normalize(this.search());
 
-    const onlyStarted = this.onlyStarted();
     const tab = this.tab();
     return (this.report()?.inscriptions ?? []).filter(
       (i) =>
         (tab === 'all' || (tab === 'completed' ? i.advance >= 100 : i.advance < 100)) &&
-        (!onlyStarted || i.advance > 0) &&
         (!term || this.normalize(i.course.name).includes(term)),
     );
   });
@@ -93,8 +89,6 @@ export class InscriptionsPage implements OnInit {
 
   protected clearFilters(): void {
     this.search.set('');
-
-    this.onlyStarted.set(false);
   }
 
   /** Minúsculas y sin acentos, para que "tecnico" encuentre "Técnico". */

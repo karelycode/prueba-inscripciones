@@ -21,6 +21,13 @@ const isValidDate = (value: unknown): value is string =>
 const isHexColor = (value: unknown): value is string =>
   typeof value === 'string' && HEX_COLOR.test(value.trim());
 
+/**
+ * Regla "mayor a 0": el endpoint no tiene precios, así que se aplica a la
+ * calificación del curso (scoreCourse), que debe ser mayor a 0 y como máximo 10.
+ */
+const hasPositiveScore = (value: unknown): value is number =>
+  isInRange(value, SCORE_RANGE) && value > 0;
+
 /** Regla "categoría existente": el sector debe venir con id numérico y nombre. */
 export function isValidSector(sector: unknown): sector is Sector {
   const s = sector as Partial<Sector> | null | undefined;
@@ -31,6 +38,7 @@ export function isValidSector(sector: unknown): sector is Sector {
  * Reglas de validación para cada registro del API:
  * - Nombre obligatorio: el curso tiene nombre y no está en blanco.
  * - Categoría existente: el curso tiene un sector válido.
+ * - Mayor a 0: la calificación es mayor a 0 (y como máximo 10).
  * - Datos completos: id del curso, fecha de inscripción válida, avance entre 0 y 100,
  *   calificación entre 0 y 10 y color del sector en formato hexadecimal.
  *
@@ -43,7 +51,7 @@ export function isCompleteInscription(item: unknown): item is Inscription {
     isFiniteNumber(i.courseId) &&
     isValidDate(i.inscripcionDate) &&
     isInRange(i.advance, ADVANCE_RANGE) &&
-    isInRange(i.scoreCourse, SCORE_RANGE) &&
+    hasPositiveScore(i.scoreCourse) &&
     !!i.course &&
     hasText(i.course.name) &&
     isValidSector(i.course.sector) &&
